@@ -26,7 +26,7 @@ public class OrderQuery : PageQuery
 }
 
 public record CreateOrderDto(
-    [Range(1, int.MaxValue)] int CustomerId,
+    [Range(1, int.MaxValue)] int? CustomerId, // обов’язковий лише для Staff і Admin
     [StringLength(200, MinimumLength = 5)] string? DeliveryAddress);
 
 public record AddOrderItemDto(
