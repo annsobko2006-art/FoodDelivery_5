@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FoodDelivery.DAL\FoodDelivery.DAL.csproj" />
+    <ProjectReference Include="..\FoodDelivery.BLL\FoodDelivery.BLL.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,7 @@
+using FoodDelivery.BLL.Common;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using ValidationException = System.ComponentModel.DataAnnotations.ValidationException;
 
 namespace FoodDelivery.Api.Errors;
 
@@ -19,6 +21,7 @@ public class AppExceptionHandler : IExceptionHandler
         var (status, title) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Запис не знайдено"),
+            ValidationException => (StatusCodes.Status400BadRequest, "Некоректні дані"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Доступ заборонено"),
             ConflictException => (StatusCodes.Status409Conflict, "Конфлікт зі станом даних"),
             BusinessRuleException => (StatusCodes.Status422UnprocessableEntity, "Порушено правило предметної області"),

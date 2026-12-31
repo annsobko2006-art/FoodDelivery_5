@@ -1,8 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace FoodDelivery.Api.Dtos;
+namespace FoodDelivery.BLL.Dtos;
 
 public record UserListItemDto(int Id, string Email, string Role, bool IsActive, DateTime CreatedAt);
 
 public record ChangeRoleDto(
     [RegularExpression("^(Admin|Staff|Customer)$", ErrorMessage = "Роль: Admin, Staff або Customer")] string Role);
+
+public record MeDto(int UserId, string Email, string Role, int? CustomerId, string? FullName);

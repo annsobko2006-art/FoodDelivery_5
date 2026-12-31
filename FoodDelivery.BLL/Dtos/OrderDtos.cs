@@ -1,7 +1,8 @@
+using FoodDelivery.BLL.Common;
 using System.ComponentModel.DataAnnotations;
 using FoodDelivery.DAL.Entities;
 
-namespace FoodDelivery.Api.Dtos;
+namespace FoodDelivery.BLL.Dtos;
 
 public record OrderListItemDto(int Id, string CustomerName, string? RestaurantName,
     DateTime CreatedAt, OrderStatus Status, decimal Total);

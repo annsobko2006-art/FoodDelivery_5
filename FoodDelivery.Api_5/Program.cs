@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json.Serialization;
 using FoodDelivery.Api.Auth;
 using FoodDelivery.Api.Errors;
+using FoodDelivery.BLL.Common;
+using FoodDelivery.BLL.Features.Dishes;
 using FoodDelivery.DAL.Data;
 using FoodDelivery.DAL.Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -45,6 +47,12 @@ public class Program
         builder.Services.AddAuthorizationBuilder()
             .AddPolicy(Policies.AdminOnly, policy => policy.RequireRole(RoleNames.Admin))
             .AddPolicy(Policies.StaffOnly, policy => policy.RequireRole(RoleNames.Admin, RoleNames.Staff));
+
+        builder.Services.AddMediatR(cfg =>
+            cfg.RegisterServicesFromAssemblyContaining<GetDishesQuery>());
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+        builder.Services.AddSingleton(TimeProvider.System);
 
         builder.Services.AddControllers()
             .AddJsonOptions(options =>

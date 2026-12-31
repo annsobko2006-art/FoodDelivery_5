@@ -1,10 +1,10 @@
 using FoodDelivery.Api.Auth;
-using FoodDelivery.Api.Dtos;
-using FoodDelivery.Api.Extensions;
-using FoodDelivery.DAL.Data;
+using FoodDelivery.BLL.Common;
+using FoodDelivery.BLL.Dtos;
+using FoodDelivery.BLL.Features.Customers;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace FoodDelivery.Api.Controllers;
 
@@ -13,20 +13,15 @@ namespace FoodDelivery.Api.Controllers;
 [Authorize(Policy = Policies.StaffOnly)]
 public class CustomersController : ControllerBase
 {
-    private readonly AppDbContext _db;
+    private readonly IMediator _mediator;
 
-    public CustomersController(AppDbContext db) => _db = db;
+    public CustomersController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<PagedResult<CustomerListItemDto>>> GetAll(
-        [FromQuery] PageQuery query, CancellationToken ct) =>
-        await _db.Customers
-            .OrderBy(c => c.FullName).ThenBy(c => c.Id)
-            .Select(c => new CustomerListItemDto(c.Id, c.FullName,
-                c.User != null ? c.User.Email : null, c.Phone, c.DefaultAddress, c.Orders.Count))
-            .ToPagedResultAsync(query, ct);
+    public async Task<ActionResult<PagedResult<CustomerListItemDto>>> GetAll([FromQuery] PageQuery query, CancellationToken ct) =>
+        await _mediator.Send(new GetCustomersQuery(query), ct);
 }

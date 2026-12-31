@@ -1,4 +1,4 @@
-namespace FoodDelivery.Api.Dtos;
+namespace FoodDelivery.BLL.Dtos;
 
 public record CustomerListItemDto(int Id, string FullName, string? Email, string Phone,
     string DefaultAddress, int OrdersCount);

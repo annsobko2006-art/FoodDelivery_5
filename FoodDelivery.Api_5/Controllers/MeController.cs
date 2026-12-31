@@ -1,10 +1,10 @@
 using FoodDelivery.Api.Auth;
-using FoodDelivery.Api.Dtos;
-using FoodDelivery.Api.Errors;
-using FoodDelivery.DAL.Data;
+using FoodDelivery.BLL.Common;
+using FoodDelivery.BLL.Dtos;
+using FoodDelivery.BLL.Features.Me;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace FoodDelivery.Api.Controllers;
 
@@ -13,21 +13,14 @@ namespace FoodDelivery.Api.Controllers;
 [Authorize]
 public class MeController : ControllerBase
 {
-    private readonly AppDbContext _db;
+    private readonly IMediator _mediator;
 
-    public MeController(AppDbContext db) => _db = db;
+    public MeController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<MeDto>> Get(CancellationToken ct)
-    {
-        var userId = User.GetUserId();
-        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId, ct)
-            ?? throw new NotFoundException("Користувач", userId);
-        var customer = await _db.Customers.FirstOrDefaultAsync(c => c.UserId == userId, ct);
-
-        return new MeDto(user.Id, user.Email, user.Role.Name, customer?.Id, customer?.FullName);
-    }
+    public async Task<ActionResult<MeDto>> Get(CancellationToken ct) =>
+        await _mediator.Send(new GetMeQuery(), ct);
 }

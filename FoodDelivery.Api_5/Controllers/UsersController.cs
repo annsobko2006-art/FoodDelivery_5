@@ -1,12 +1,10 @@
 using FoodDelivery.Api.Auth;
-using FoodDelivery.Api.Dtos;
-using FoodDelivery.Api.Errors;
-using FoodDelivery.Api.Extensions;
-using FoodDelivery.DAL.Data;
-using FoodDelivery.DAL.Entities;
+using FoodDelivery.BLL.Common;
+using FoodDelivery.BLL.Dtos;
+using FoodDelivery.BLL.Features.Users;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace FoodDelivery.Api.Controllers;
 
@@ -15,21 +13,17 @@ namespace FoodDelivery.Api.Controllers;
 [Authorize(Policy = Policies.AdminOnly)]
 public class UsersController : ControllerBase
 {
-    private readonly AppDbContext _db;
+    private readonly IMediator _mediator;
 
-    public UsersController(AppDbContext db) => _db = db;
+    public UsersController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<PagedResult<UserListItemDto>>> GetAll(
-        [FromQuery] PageQuery query, CancellationToken ct) =>
-        await _db.Users
-            .OrderBy(u => u.Id)
-            .Select(u => new UserListItemDto(u.Id, u.Email, u.Role.Name, u.IsActive, u.CreatedAt))
-            .ToPagedResultAsync(query, ct);
+    public async Task<ActionResult<PagedResult<UserListItemDto>>> GetAll([FromQuery] PageQuery query, CancellationToken ct) =>
+        await _mediator.Send(new GetUsersQuery(query), ct);
 
     [HttpPut("{id:int}/role")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -40,15 +34,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ChangeRole(int id, ChangeRoleDto dto, CancellationToken ct)
     {
-        var user = await _db.Users.FindAsync([id], ct)
-            ?? throw new NotFoundException("Користувач", id);
-
-        if (id == User.GetUserId() && dto.Role != RoleNames.Admin)
-            throw new ConflictException("Не можна зняти роль Admin із себе");
-
-        var role = await _db.Roles.FirstAsync(r => r.Name == dto.Role, ct);
-        user.RoleId = role.Id;
-        await _db.SaveChangesAsync(ct);
+        await _mediator.Send(new ChangeUserRoleCommand(id, dto), ct);
         return NoContent();
     }
 }

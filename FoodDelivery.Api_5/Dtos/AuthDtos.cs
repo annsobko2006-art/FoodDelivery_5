@@ -12,5 +12,3 @@ public record RegisterDto(
 public record LoginDto([EmailAddress] string Email, string Password);
 
 public record TokenDto(string AccessToken, DateTime ExpiresAt);
-
-public record MeDto(int UserId, string Email, string Role, int? CustomerId, string? FullName);

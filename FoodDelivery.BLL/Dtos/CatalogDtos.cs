@@ -1,7 +1,8 @@
+using FoodDelivery.BLL.Common;
 using System.ComponentModel.DataAnnotations;
 using FoodDelivery.DAL.Entities;
 
-namespace FoodDelivery.Api.Dtos;
+namespace FoodDelivery.BLL.Dtos;
 
 public record RestaurantDto(int Id, string Name, string Address, decimal MinOrderAmount, bool IsOpen);
 

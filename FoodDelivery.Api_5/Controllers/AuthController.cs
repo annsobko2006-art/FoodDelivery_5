@@ -1,6 +1,7 @@
 using FoodDelivery.Api.Auth;
 using FoodDelivery.Api.Dtos;
-using FoodDelivery.Api.Errors;
+using FoodDelivery.BLL.Common;
+using FoodDelivery.BLL.Dtos;
 using FoodDelivery.DAL.Data;
 using FoodDelivery.DAL.Entities;
 using Microsoft.AspNetCore.Identity;

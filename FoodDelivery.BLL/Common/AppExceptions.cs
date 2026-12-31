@@ -1,4 +1,4 @@
-namespace FoodDelivery.Api.Errors;
+namespace FoodDelivery.BLL.Common;
 
 public class NotFoundException : Exception
 {
